@@ -1,13 +1,13 @@
-import sys
 from getpass import getpass
 
 try:
     import MySQLdb
 except ModuleNotFoundError:
     msg = "Install optional dependency mysql, pip install table2json[mysql]"
-    sys.exit(msg)
+    raise ModuleNotFoundError(msg)
 from pandas import read_sql
 
+from table2json.core import CommandError
 from table2json.management import Table2JSONBaseCommand
 
 
@@ -49,6 +49,9 @@ class Command(Table2JSONBaseCommand):
         if not options["password"]:
             options["password"] = getpass(prompt="Password: ", stream=None)
         credentials = {key: options[key] for key in keys}
-        with MySQLdb.Connection(**credentials) as con:
-            df = read_sql(options["query"], con=con)
-        return df
+        try:
+            with MySQLdb.Connection(**credentials) as con:
+                df = read_sql(options["query"], con=con)
+            return df
+        except Exception as e:
+            raise CommandError(*e.args) from e

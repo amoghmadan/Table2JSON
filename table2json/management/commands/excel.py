@@ -1,5 +1,3 @@
-import sys
-
 from pandas import read_excel
 
 from table2json.management import Table2JSONBaseCommand
@@ -29,4 +27,4 @@ class Command(Table2JSONBaseCommand):
             return read_excel(options["path"], sheet_name=options["sheet"])
         except ImportError:
             msg = "Install optional dependency excel, pip install table2json[excel]"
-            sys.exit(msg)
+            raise ModuleNotFoundError(msg)
