@@ -97,8 +97,8 @@ class BaseCommand:
 
     def get_version(self):
         """
-        Return the Table2XSV version, which should be correct for all built-in
-        Table2XSV commands. User-supplied commands can override this method to
+        Return the Table2JSON version, which should be correct for all built-in
+        Table2JSON commands. User-supplied commands can override this method to
         return their own version.
         """
         return self.version
@@ -151,7 +151,7 @@ class BaseCommand:
         try:
             self.execute(*args, **cmd_options)
         except CommandError as e:
-            if options.traceback:
+            if getattr(options, "traceback", None):
                 raise
 
             # SystemCheckError takes care of its own formatting.
