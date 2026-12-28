@@ -1,7 +1,7 @@
 # Table2JSON
 Convert Tabular Data to JSON
 
-**Python 3.7 <= 3.X < 3.11**
+**Python 3.11 <= 3.X < 3.16**
 
 **Setup CSV and SQLite (Basic Installation)**
 ```bash
@@ -15,19 +15,24 @@ pip install table2json[all]  # Setup All
 
 ## Debian [Ubuntu, Mint and Others]
 ```bash
-sudo apt-get install python3.X-venv python3.X-dev libssl-dev libmysqlclient-dev build-essential
+sudo apt-get install python3.X-venv python3.X-dev libssl-dev default-libmysqlclient-dev pkg-config build-essential
 ```
 Note (Python): Replace X with Python Minor Version
 
 ## Redhat [CentOS, Rocky, Fedora and Others]
 ```bash
-sudo yum install python3.X python3.X-devel ssl-devel mysql-devel
+sudo yum install python3.X python3.X-devel ssl-devel mysql-devel pkgconf-pkg-config
 ```
 Note (Python): Replace X with Python Minor Version
 
 Note (Fedora): Replace yum with dnf
 
-Caution: ```Not a tried and tested method but known to work. If mysql-devel thing does not work replace mysqlclient package with pymysql package in the requirements.txt, setup.cfg, tox.ini and the mysql.py file.```
+## macOS
+When building `mysqlclient` from source (required for `table2json[all]` / `table2json[mysql]`):
+```bash
+brew install mysql-client pkg-config
+export PKG_CONFIG_PATH="$(brew --prefix mysql-client)/lib/pkgconfig:$PKG_CONFIG_PATH"
+```
 
 ## Windows
 Download, MS VS C++ Redistributable: [Microsoft Visual Studio C++ Redistributable]
@@ -38,18 +43,13 @@ Note (Python): Replace X with Python Minor Version
 
 ## Requirements [Build]
 ```bash
-pip install -r requirements.txt
+pip install -e .[development]
 ```
 
 ## Requirements [Development]
 ```bash
-pip install -r requirements.txt
-pip install -r requirements/generic/common.txt
-pip install -r requirements/generic/csv.txt
-pip install -r requirements/generic/excel.txt
-pip install -r requirements/generic/mysql.txt
-pip install -r requirements/generic/neo4j.txt
-pip install -r requirements/generic/sqlite.txt
+pip install -e .[all]
+pip install -e .[development]
 ```
 
 ## Generate [Build (Distribution and Wheel)]
@@ -57,20 +57,22 @@ pip install -r requirements/generic/sqlite.txt
 tox -c . -e py3X-build
 ```
 
-Note: Replace X with Python Minor Version
+Note: Replace X with Python Minor Version (311, 312, 313, 314 or 315)
 
 ## Install [Wheel]
 ```bash
 cd dist
-pip install Table2JSON-{version}-py3X-none-any.whl[all]  # All Optionals Will Be Installed
+pip install Table2JSON-{version}-py3-none-any.whl[all]  # All Optionals Will Be Installed
 ```
-Note: Replace X with Python Minor Version
+Note: Replace {version} with the built version (wheel is universal for Python 3.11–3.15)
 
 # Generate [Executable]
 ```bash
 tox -c . -e py3X-build-exe  # All Optionals Will Be Installed
 ```
-Note (Python): Replace X with Python Minor Version
+Caution: _Works a bit slower._ Remove the -F flag in tox.ini and use the build folder path to make it faster.
+
+Note (Python): Replace X with Python Minor Version (311, 312, 313, 314 or 315)
 
 ## Help
 ```bash
