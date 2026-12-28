@@ -1,13 +1,13 @@
-import sys
 from getpass import getpass
 
 try:
     from neo4j import GraphDatabase
 except ModuleNotFoundError:
     msg = "Install optional dependency neo4j, pip install table2json[neo4j]"
-    sys.exit(msg)
+    raise ModuleNotFoundError(msg)
 from pandas import DataFrame
 
+from table2json.core import CommandError
 from table2json.management import Table2JSONBaseCommand
 
 
@@ -48,7 +48,10 @@ class Command(Table2JSONBaseCommand):
             options["password"] = getpass(prompt="Password: ", stream=None)
         uri = "bolt://%s:%d" % (options["host"], options["port"])
         auth = (options["user"], options["password"])
-        with GraphDatabase.bolt_driver(uri, auth=auth) as driver:
+        with GraphDatabase.driver(uri, auth=auth) as driver:
             with driver.session() as session:
-                records = session.run(options["query"])
-        return DataFrame([r.values() for r in records], columns=records.keys())
+                try:
+                    records = session.run(options["query"])
+                except Exception as e:
+                    raise CommandError(*e.args) from e
+                return DataFrame([r.values() for r in records], columns=records.keys())
